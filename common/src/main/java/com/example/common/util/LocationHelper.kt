@@ -28,9 +28,9 @@ LocationHelper {
     ): LocationCallback {
 
         // Configuramos la petición para que use satélites GPS prioritariamente
-        val locationRequest = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 2000L)
+        val locationRequest = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 1000L)
             .apply {
-                setMinUpdateIntervalMillis(1000L) // Actualiza cada segundo si es posible
+                setMinUpdateIntervalMillis(500L) // Actualiza cada segundo si es posible
                 setWaitForAccurateLocation(true) // CLAVE: Obliga a que la ubicación sea precisa
             }.build()
 
