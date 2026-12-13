@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -45,6 +47,7 @@ fun HomeScreen(
     onInventario: () -> Unit,
     onManageProducts: () -> Unit,
     onCorteCaja: () -> Unit,
+    onSettings: () -> Unit,
     onLogout: () -> Unit
 ) {
     val isLoading by authViewModel.isLoading.collectAsStateWithLifecycle()
@@ -260,6 +263,17 @@ fun HomeScreen(
 
                         Spacer(modifier = Modifier.weight(1f))
 
+                        IconButton(onClick = { onSettings() }) {
+                            Icon(
+                                imageVector = Icons.Default.Settings,
+                                contentDescription = "Configuración",
+                                tint = MaterialTheme.colorScheme.onPrimary,
+                                modifier = Modifier.size(28.dp)
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.width(4.dp))
+
                         IconButton(onClick = { authViewModel.logout() }) {
                             Icon(
                                 painter = painterResource(id = R.drawable.logout_icon),
@@ -350,7 +364,6 @@ fun HomeScreen(
                                                 }
                                             }
                                         }
-                                        // Rellenar espacio si la última fila tiene menos de 3 elementos
                                         repeat(3 - fila.size) {
                                             Spacer(modifier = Modifier.weight(1f))
                                         }
@@ -359,7 +372,7 @@ fun HomeScreen(
                             }
                         }
 
-                        // 3. SECCIÓN: DESGLOSE Y AVANCE POR RUTA (DEBAJO DE GESTIÓN RÁPIDA)
+                        // 3. SECCIÓN: DESGLOSE Y AVANCE POR RUTA
                         item {
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Text(
@@ -531,8 +544,7 @@ fun RouteDetailCard(name: String, ventasCount: Int, ingresosNetos: Double) {
 fun QuickActionCard(accion: AccionRapida, onClick: () -> Unit) {
     Card(
         modifier = Modifier
-            .fillMaxWidth()
-            .height(95.dp)
+            .size(110.dp)
             .clickable { onClick() },
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -540,26 +552,24 @@ fun QuickActionCard(accion: AccionRapida, onClick: () -> Unit) {
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(8.dp),
+            modifier = Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
             Surface(
                 shape = CircleShape,
                 color = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
-                modifier = Modifier.size(40.dp)
+                modifier = Modifier.size(46.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Image(
                         painter = painterResource(accion.icon),
                         contentDescription = null,
-                        modifier = Modifier.size(22.dp)
+                        modifier = Modifier.size(24.dp)
                     )
                 }
             }
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
             Text(
                 text = accion.text,
                 style = MaterialTheme.typography.labelSmall,

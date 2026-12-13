@@ -8,6 +8,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.admin_app.view.AdminCorteCajaScreen
 import com.example.admin_app.view.AdminInventarioScreen
+import com.example.admin_app.view.AdminSettingsScreen
 import com.example.admin_app.view.HomeScreen
 import com.example.admin_app.view.LoginScreen
 import com.example.admin_app.view.ManageProductsScreen
@@ -85,6 +86,9 @@ fun AppNavHost()
                     onCorteCaja = {
                         navController.navigate("corte_caja")
                     },
+                    onSettings = {
+                        navController.navigate("settings")
+                    },
                     onLogout = {
                         navController.navigate("login") {
                             popUpTo("home") { inclusive = true }
@@ -104,6 +108,9 @@ fun AppNavHost()
             }
             composable("corte_caja") {
                 AdminCorteCajaScreen(authViewModel, onBack = { navController.popBackStack() })
+            }
+            composable("settings") {
+                AdminSettingsScreen(authViewModel, onBack = { navController.popBackStack() })
             }
         }
     }
