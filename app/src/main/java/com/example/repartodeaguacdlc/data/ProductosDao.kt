@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ProductosDao {
-    @Query("SELECT * FROM productos")
+    @Query("SELECT * FROM productos WHERE activo = 1")
     fun getAllProductos(): Flow<List<Productos>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)

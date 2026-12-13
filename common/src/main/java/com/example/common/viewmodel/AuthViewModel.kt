@@ -392,4 +392,19 @@ class AuthViewModel(
         _confirmPasswordErrorRegister.value = null
         _rutaAsignadaError.value = null
     }
+
+    fun registerAdminByProvider(context: Context, fullName: String, email: String, password: String, onSuccess: () -> Unit, onError: (String) -> Unit) {
+        viewModelScope.launch {
+            _isLoading.value = true
+            val imagenUrl = "https://ui-avatars.com/api/?name=$fullName&size=512&background=E3F2FD&color=1976D2&bold=true&length=2"
+            val result = repository.registerAdminByProvider(context, fullName, email, password, imagenUrl, "Administrador")
+            result.onSuccess {
+                _isLoading.value = false
+                onSuccess()
+            }.onFailure {
+                _isLoading.value = false
+                onError(it.message ?: "Error al crear administrador")
+            }
+        }
+    }
 }

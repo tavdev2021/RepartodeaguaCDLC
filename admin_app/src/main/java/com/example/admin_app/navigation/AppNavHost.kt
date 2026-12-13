@@ -6,8 +6,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.admin_app.view.AdminCorteCajaScreen
+import com.example.admin_app.view.AdminInventarioScreen
 import com.example.admin_app.view.HomeScreen
 import com.example.admin_app.view.LoginScreen
+import com.example.admin_app.view.ManageProductsScreen
 import com.example.admin_app.view.ManageRoutesScreen
 import com.example.admin_app.view.RegisterScreen
 import com.example.admin_app.view.SplashScreen
@@ -73,6 +76,15 @@ fun AppNavHost()
                     onRegisterRepartidor = {
                         navController.navigate("register")
                     },
+                    onInventario = {
+                        navController.navigate("inventario")
+                    },
+                    onManageProducts = {
+                        navController.navigate("manage_products")
+                    },
+                    onCorteCaja = {
+                        navController.navigate("corte_caja")
+                    },
                     onLogout = {
                         navController.navigate("login") {
                             popUpTo("home") { inclusive = true }
@@ -83,6 +95,15 @@ fun AppNavHost()
             }
             composable("manage_routes") {
                 ManageRoutesScreen(authViewModel, onBack = { navController.popBackStack() })
+            }
+            composable("inventario") {
+                AdminInventarioScreen(authViewModel, onBack = { navController.popBackStack() })
+            }
+            composable("manage_products") {
+                ManageProductsScreen(authViewModel, onBack = { navController.popBackStack() })
+            }
+            composable("corte_caja") {
+                AdminCorteCajaScreen(authViewModel, onBack = { navController.popBackStack() })
             }
         }
     }

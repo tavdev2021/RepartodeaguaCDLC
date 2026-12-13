@@ -67,6 +67,8 @@ fun HomeScreen(viewModel: AuthViewModel,
                onPedidos:() -> Unit,
                onClientes:() -> Unit,
                onSettings:() -> Unit,
+               onCorteCaja:() -> Unit,
+               onInventario:() -> Unit,
                onLogout: () -> Unit) {
 
     //val isAuthenticated by viewModel.isAuthenticated.collectAsState()
@@ -468,7 +470,7 @@ fun HomeScreen(viewModel: AuthViewModel,
                                     titulo = "Inventario",
                                     subtitulo = "Garrafones camión",
                                     icono = R.drawable.inventario,
-                                    onClick = onSettings,
+                                    onClick = onInventario,
                                     modifier = Modifier.weight(1f)
                                 )
                             }
@@ -485,7 +487,7 @@ fun HomeScreen(viewModel: AuthViewModel,
                                     titulo = "Corte de Caja",
                                     subtitulo = "Efectivo del día",
                                     icono = R.drawable.corte_caja,
-                                    onClick = onPedidos,
+                                    onClick = onCorteCaja,
                                     modifier = Modifier.weight(1f)
                                 )
                                 AccionCardGrid(

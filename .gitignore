@@ -9,6 +9,11 @@
 /.idea/assetWizardSettings.xml
 .DS_Store
 /build
+/app/build
+/admin_app/build
+/common/build
+/provider_app/build
+/.artifacts
 /captures
 .externalNativeBuild
 .cxx

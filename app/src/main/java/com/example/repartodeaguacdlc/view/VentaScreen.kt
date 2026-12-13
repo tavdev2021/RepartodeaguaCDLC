@@ -52,6 +52,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -92,6 +93,13 @@ fun VentaScreen(
     val listaProductos by ventasViewModel.productos.collectAsStateWithLifecycle()
     val total by ventasViewModel.totalPagar.collectAsStateWithLifecycle()
     val articulos by ventasViewModel.totalArticulos.collectAsStateWithLifecycle()
+
+    val context = LocalContext.current
+    LaunchedEffect(Unit) {
+        ventasViewModel.uiEvent.collect { message ->
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+        }
+    }
 
     var metodoSeleccionado by remember { mutableStateOf("Efectivo") }
 

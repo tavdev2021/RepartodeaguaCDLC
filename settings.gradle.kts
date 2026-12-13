@@ -27,3 +27,4 @@ rootProject.name = "Reparto de agua CDLC"
 include(":app")
 include(":common")
 include(":admin_app")
+include(":provider_app")

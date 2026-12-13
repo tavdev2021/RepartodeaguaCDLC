@@ -119,9 +119,20 @@ class VentasRepositoryRoom(
         scheduleSync()
     }
 
+    suspend fun actualizarSaldosCliente(clienteId: String, nuevoSaldoPendiente: Double, nuevoSaldoAFavor: Double) {
+        clientesDao.actualizarSaldosCliente(clienteId, nuevoSaldoPendiente, nuevoSaldoAFavor)
+        scheduleSync()
+    }
+
     fun getVentasHoyCount(routeId: String, inicioDia: Long) = ventasDao.getVentasHoyCount(routeId, inicioDia)
 
     fun getIngresosHoy(inicioDia: Long) = ventasDao.getIngresosHoy(inicioDia)
+
+    fun getCreditoHoy(routeId: String, inicioDia: Long) = ventasDao.getCreditoHoy(routeId, inicioDia)
+
+    fun getTotalUnidadesVendidas(routeId: String) = ventasDao.getTotalUnidadesVendidas(routeId)
+
+    fun getVentasPorProducto(routeId: String) = ventasDao.getVentasPorProducto(routeId)
 
     fun getUltimaVenta(routeId: String, inicioDia: Long) = ventasDao.getUltimaVentaConDatos(routeId, inicioDia)
 

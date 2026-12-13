@@ -17,7 +17,9 @@ import com.example.repartodeaguacdlc.data.ClientesViewModelFactory
 import com.example.repartodeaguacdlc.view.AddNewClient
 import com.example.repartodeaguacdlc.view.ClientDetail
 import com.example.repartodeaguacdlc.view.ClientesList
+import com.example.repartodeaguacdlc.view.CorteCajaScreen
 import com.example.repartodeaguacdlc.view.HomeScreen
+import com.example.repartodeaguacdlc.view.InventarioScreen
 import com.example.repartodeaguacdlc.view.LoginScreen
 import com.example.repartodeaguacdlc.view.PedidosList
 import com.example.repartodeaguacdlc.view.RegisterScreen
@@ -26,9 +28,11 @@ import com.example.repartodeaguacdlc.view.SplashScreen
 import com.example.repartodeaguacdlc.view.UpdateClientScreen
 import com.example.repartodeaguacdlc.view.VentaScreen
 import com.example.common.viewmodel.AuthViewModel
+import com.example.repartodeaguacdlc.data.InventarioViewModelFactory
 import com.example.repartodeaguacdlc.data.VentasViewModelFactory
 import com.example.repartodeaguacdlc.viewmodel.ClientesUpdateViewModel
 import com.example.repartodeaguacdlc.viewmodel.ClientesViewModel
+import com.example.repartodeaguacdlc.viewmodel.InventarioViewModel
 import com.example.repartodeaguacdlc.viewmodel.VentasViewModel
 
 
@@ -144,7 +148,26 @@ fun AppNavHost()
                     },
                     onSettings = {
                         navController.navigate("settings")
+                    },
+                    onCorteCaja = {
+                        navController.navigate("corte_caja")
+                    },
+                    onInventario = {
+                        navController.navigate("inventario")
                     }
+                )
+            }
+
+            composable("inventario") {
+                val context = LocalContext.current
+                val invViewModel: InventarioViewModel = viewModel(
+                    factory = InventarioViewModelFactory(context)
+                )
+                val userProfile by authViewModel.userProfile.collectAsStateWithLifecycle()
+                InventarioScreen(
+                    viewModel = invViewModel,
+                    routeId = userProfile?.routeId ?: "",
+                    onBack = { navController.popBackStack() }
                 )
             }
 
@@ -275,6 +298,13 @@ fun AppNavHost()
 
             composable("settings") {
                 SettingsApp()
+            }
+
+            composable("corte_caja") {
+                CorteCajaScreen(
+                    ventasViewModel = globalVentasViewModel,
+                    onBack = { navController.popBackStack() }
+                )
             }
         }
     }

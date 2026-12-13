@@ -10,8 +10,9 @@ data class Productos @Ignore constructor(
     val nombre: String = "",
     val precio: Double = 0.0,
     val imagenUrl: String = "",
+    val activo: Boolean = true,
     @Ignore var cantidad: Int = 0
 ) {
     // Room usará este constructor automáticamente
-    constructor(id: String, nombre: String, precio: Double, imagenUrl: String) : this(id, nombre, precio, imagenUrl, 0)
+    constructor(id: String, nombre: String, precio: Double, imagenUrl: String, activo: Boolean) : this(id, nombre, precio, imagenUrl, activo, 0)
 }

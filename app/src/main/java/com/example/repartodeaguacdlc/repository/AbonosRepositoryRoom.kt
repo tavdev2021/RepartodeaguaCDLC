@@ -11,6 +11,7 @@ import androidx.work.WorkRequest
 import com.example.common.model.AbonoEntity
 import com.example.common.model.AbonoFirestoreDto
 import com.example.repartodeaguacdlc.data.AbonosDao
+import com.example.repartodeaguacdlc.data.ClientesDao
 import com.example.repartodeaguacdlc.data.worker.SyncAbonosWorker
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.CoroutineScope
@@ -21,6 +22,7 @@ import java.util.concurrent.TimeUnit
 
 class AbonosRepositoryRoom (
     private val abonosDao: AbonosDao,
+    private val clientesDao: ClientesDao,
     private val context: Context,
     private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance()
 ) {
@@ -85,6 +87,46 @@ class AbonosRepositoryRoom (
 
     suspend fun guardarAbono(abono: AbonoEntity) {
         abonosDao.insertAbono(abono)
+
+        // Descontar la deuda pendiente del cliente de forma atómica
+        val cliente = clientesDao.getClienteById(abono.clienteId)
+        if (cliente != null) {
+            val deudaActual = cliente.saldoPendiente
+            val saldoAFavorActual = cliente.saldoAFavor
+
+            val nuevoSaldoPendiente: Double
+            val nuevoSaldoAFavor: Double
+
+            if (abono.montoAbono <= deudaActual) {
+                nuevoSaldoPendiente = deudaActual - abono.montoAbono
+                nuevoSaldoAFavor = saldoAFavorActual
+            } else {
+                val excedente = abono.montoAbono - deudaActual
+                nuevoSaldoPendiente = 0.0
+                nuevoSaldoAFavor = saldoAFavorActual + excedente
+            }
+
+            clientesDao.actualizarSaldosCliente(
+                clienteId = cliente.id,
+                nuevoSaldoPendiente = nuevoSaldoPendiente,
+                nuevoSaldoAFavor = nuevoSaldoAFavor
+            )
+
+            try {
+                firestore.collection("clientes").document(cliente.id)
+                    .update(
+                        mapOf(
+                            "saldoPendiente" to nuevoSaldoPendiente,
+                            "saldoAFavor" to nuevoSaldoAFavor,
+                            "isSynced" to true,
+                            "ultimaActualizacion" to System.currentTimeMillis()
+                        )
+                    )
+            } catch (e: Exception) {
+                // Fallback offline
+            }
+        }
+
         scheduleSync()
     }
 

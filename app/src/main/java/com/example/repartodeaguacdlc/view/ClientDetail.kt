@@ -30,6 +30,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
@@ -54,6 +56,7 @@ fun SharedTransitionScope.ClientDetail(
     val context = LocalContext.current
     val cliente by clientesViewModel.selectedClient.collectAsStateWithLifecycle()
     val isLoading by clientesViewModel.isLoading.collectAsStateWithLifecycle()
+    var showAbonoDialog by remember { mutableStateOf(false) }
 
     // Intents
     // 🟢 MAP INTENT CORREGIDO: Prioriza siempre las Coordenadas GPS exactas
@@ -300,10 +303,20 @@ fun SharedTransitionScope.ClientDetail(
                         }
 
                         QuickActionButton(
-                            icon = Icons.Default.Place,
-                            label = "Mapa",
+                            icon = Icons.AutoMirrored.Filled.ReceiptLong,
+                            label = "Abono",
                             containerColor = MaterialTheme.colorScheme.tertiaryContainer,
                             contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            showAbonoDialog = true
+                        }
+
+                        QuickActionButton(
+                            icon = Icons.Default.Place,
+                            label = "Mapa",
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.weight(1f)
                         ) {
                             mapIntent?.let { context.startActivity(it) } ?: Toast.makeText(
@@ -326,6 +339,30 @@ fun SharedTransitionScope.ClientDetail(
                                 Toast.LENGTH_SHORT
                             ).show()
                         }
+                    }
+
+                    if (showAbonoDialog) {
+                        AbonoDialog(
+                            clienteNombre = currentCliente.nombre,
+                            saldoPendiente = currentCliente.saldoPendiente,
+                            saldoAFavor = currentCliente.saldoAFavor,
+                            onDismiss = { showAbonoDialog = false },
+                            onConfirm = { monto, metodo, notas ->
+                                ventasViewModel.registrarAbonoIndependiente(
+                                    clienteId = currentCliente.id,
+                                    routeId = currentCliente.routeId,
+                                    montoAbono = monto,
+                                    metodoPago = metodo,
+                                    notas = notas,
+                                    saldoActualPendiente = currentCliente.saldoPendiente,
+                                    saldoActualAFavor = currentCliente.saldoAFavor,
+                                    onSuccess = {
+                                        showAbonoDialog = false
+                                        Toast.makeText(context, "Abono registrado exitosamente", Toast.LENGTH_SHORT).show()
+                                    }
+                                )
+                            }
+                        )
                     }
 
                     // --- 4. INSTRUCCIONES / NOTAS DEL CLIENTE (Solo si existen) ---
@@ -556,4 +593,95 @@ private fun VentaHistorialRow(venta: VentaConDatos) {
             )
         }
     }
+}
+
+@Composable
+fun AbonoDialog(
+    clienteNombre: String,
+    saldoPendiente: Double,
+    saldoAFavor: Double,
+    onDismiss: () -> Unit,
+    onConfirm: (Double, String, String) -> Unit
+) {
+    var montoText by remember { mutableStateOf("") }
+    var notas by remember { mutableStateOf("") }
+    val metodoPago = "Efectivo"
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(20.dp),
+        title = {
+            Text("Registrar Abono", fontWeight = FontWeight.Bold)
+        },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                val infoText = buildString {
+                    append("Cliente: $clienteNombre\n")
+                    append("Deuda actual: $${String.format(Locale.getDefault(), "%.2f", saldoPendiente)}")
+                    if (saldoAFavor > 0) {
+                        append("\nSaldo a favor: $${String.format(Locale.getDefault(), "%.2f", saldoAFavor)}")
+                    }
+                }
+                Text(
+                    text = infoText,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+
+                OutlinedTextField(
+                    value = montoText,
+                    onValueChange = { montoText = it },
+                    label = { Text("Monto del Abono ($)") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp)
+                )
+
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                    shape = RoundedCornerShape(8.dp)
+                ) {
+                    Text(
+                        text = "Método de Pago: Efectivo",
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(12.dp)
+                    )
+                }
+
+                OutlinedTextField(
+                    value = notas,
+                    onValueChange = { notas = it },
+                    label = { Text("Notas (Opcional)") },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp)
+                )
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    val monto = montoText.toDoubleOrNull() ?: 0.0
+                    if (monto > 0) {
+                        onConfirm(monto, metodoPago, notas)
+                    }
+                },
+                enabled = (montoText.toDoubleOrNull() ?: 0.0) > 0,
+                shape = RoundedCornerShape(10.dp)
+            ) {
+                Text("Guardar Abono", fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancelar")
+            }
+        }
+    )
 }

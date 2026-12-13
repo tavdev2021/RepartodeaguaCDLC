@@ -92,6 +92,55 @@ class AuthRepository (
         }
     }
 
+    suspend fun registerAdminByProvider(
+        context: Context,
+        fullName: String,
+        email: String,
+        password: String,
+        imagenUrl: String,
+        rolAsignado: String = "Administrador"
+    ): Result<Unit> {
+        return try {
+            val secondaryApp = FirebaseApp.getApps(context).find { it.name == "ProviderSecondaryApp" }
+                ?: FirebaseApp.initializeApp(
+                    context,
+                    FirebaseApp.getInstance().options,
+                    "ProviderSecondaryApp"
+                )
+            val secondaryAuth = FirebaseAuth.getInstance(secondaryApp)
+
+            val authResult = secondaryAuth.createUserWithEmailAndPassword(email, password).await()
+            val newUser = authResult.user
+
+            if (newUser != null) {
+                val profileUpdates = UserProfileChangeRequest.Builder()
+                    .setDisplayName(fullName)
+                    .setPhotoUri(imagenUrl.toUri())
+                    .build()
+
+                newUser.updateProfile(profileUpdates).await()
+
+                val userData = mapOf(
+                    "uid" to newUser.uid,
+                    "nombre" to fullName,
+                    "routeId" to "",
+                    "email" to email,
+                    "imagenUrl" to imagenUrl,
+                    "ruta" to "",
+                    "role" to rolAsignado
+                )
+                db.collection("usuarios").document(newUser.uid).set(userData).await()
+
+                secondaryAuth.signOut()
+                Result.success(Unit)
+            } else {
+                Result.failure(Exception("Error al crear las credenciales del Administrador"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
     // 2. Nueva función para obtener el perfil y validar rol
     suspend fun getUserProfile(uid: String): UserProfile? {
         return try {

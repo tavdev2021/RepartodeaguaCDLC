@@ -6,6 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import com.example.common.model.DetalleVentaEntity
+import com.example.common.model.ProductoVendido
 import com.example.common.model.VentaConDatos
 import com.example.common.model.VentaEntity
 import kotlinx.coroutines.flow.Flow
@@ -54,6 +55,9 @@ interface VentasDao {
     @Query("SELECT COALESCE(SUM(montoPagado), 0.0) FROM ventas WHERE fecha >= :inicioDia AND montoPagado > 0")
     fun getIngresosHoy(inicioDia: Long): Flow<Double>
 
+    @Query("SELECT COALESCE(SUM(montoCredito), 0.0) FROM ventas WHERE routeId = :routeId AND fecha >= :inicioDia AND montoCredito > 0")
+    fun getCreditoHoy(routeId: String, inicioDia: Long): Flow<Double>
+
     @Query(""" 
     SELECT 
     v.id, 
@@ -89,4 +93,10 @@ interface VentasDao {
     LIMIT 3 
     """)
     fun getUltimasVentasPorCliente(clienteId: String): Flow<List<VentaConDatos>>
+
+    @Query("SELECT COALESCE(SUM(dt.cantidad), 0) FROM detalle_ventas dt JOIN ventas v ON dt.ventaId = v.id WHERE v.routeId = :routeId")
+    fun getTotalUnidadesVendidas(routeId: String): Flow<Int>
+
+    @Query("SELECT dt.productoId, SUM(dt.cantidad) AS total FROM detalle_ventas dt JOIN ventas v ON dt.ventaId = v.id WHERE v.routeId = :routeId GROUP BY dt.productoId")
+    fun getVentasPorProducto(routeId: String): Flow<List<ProductoVendido>>
 }
