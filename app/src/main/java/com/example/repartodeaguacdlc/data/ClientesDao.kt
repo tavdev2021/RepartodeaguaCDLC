@@ -50,6 +50,9 @@ interface ClientesDao {
     @Query("SELECT * FROM clientes WHERE isSynced = 0")
     suspend fun getUnsyncedClientes(): List<Clientes>
 
+    @Query("SELECT COUNT(*) FROM clientes WHERE isSynced = 0")
+    fun getPendingCount(): Flow<Int>
+
     //Una vez que Firebase confirma que recibio los datos de los clientes no sincronizados, marcamos como sincronizado en Room
     @Query("UPDATE clientes SET isSynced = 1 WHERE id = :id")
     suspend fun markAsSynced(id: String)

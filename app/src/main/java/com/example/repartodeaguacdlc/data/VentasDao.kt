@@ -43,6 +43,9 @@ interface VentasDao {
     @Query("SELECT * FROM ventas WHERE isSynced = 0")
     suspend fun getUnsyncedVentas(): List<VentaEntity>
 
+    @Query("SELECT COUNT(*) FROM ventas WHERE isSynced = 0")
+    fun getPendingCount(): Flow<Int>
+
     @Query("SELECT * FROM detalle_ventas WHERE ventaId = :ventaId")
     suspend fun getDetallesForVenta(ventaId: String): List<DetalleVentaEntity>
 

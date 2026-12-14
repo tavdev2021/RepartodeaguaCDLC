@@ -42,6 +42,17 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import com.example.repartodeaguacdlc.repository.AbonosRepositoryRoom
+import com.example.repartodeaguacdlc.repository.ClientesRepositoryRoom
+import com.example.repartodeaguacdlc.repository.CorteCajaRepository
+import com.example.repartodeaguacdlc.repository.GastoRutaRepository
+import com.example.repartodeaguacdlc.repository.InventarioActualRepository
+import com.example.repartodeaguacdlc.repository.SyncStatusRepository
+import com.example.repartodeaguacdlc.repository.VentasRepositoryRoom
+import com.example.repartodeaguacdlc.view.components.SyncStatusBadge
+import com.example.repartodeaguacdlc.viewmodel.SyncStateViewModel
+import com.example.repartodeaguacdlc.viewmodel.SyncStateViewModelFactory
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -92,6 +103,25 @@ fun HomeScreen(viewModel: AuthViewModel,
     }
 
     val context = LocalContext.current
+    val db = remember { AppDatabase.getDatabase(context) }
+    val syncStatusRepository = remember(context) {
+        SyncStatusRepository(
+            database = db,
+            ventasRepository = VentasRepositoryRoom(db.ventasDao(), db.clientesDao(), context),
+            clientesRepository = ClientesRepositoryRoom(db.clientesDao(), context, com.google.firebase.firestore.FirebaseFirestore.getInstance()),
+            abonosRepository = AbonosRepositoryRoom(db.abonosDao(), db.clientesDao(), context),
+            corteCajaRepository = CorteCajaRepository(db.corteCajaDao(), context),
+            gastoRutaRepository = GastoRutaRepository(db.gastoRutaDao(), context),
+            inventarioActualRepository = InventarioActualRepository(db.inventarioActualDao(), context)
+        )
+    }
+    val syncViewModel: SyncStateViewModel = viewModel(
+        factory = SyncStateViewModelFactory(
+            application = context.applicationContext as android.app.Application,
+            syncStatusRepository = syncStatusRepository
+        )
+    )
+    val syncState by syncViewModel.syncState.collectAsStateWithLifecycle()
 
 
     //Obtener el dia y fecha del sistema
@@ -209,6 +239,12 @@ fun HomeScreen(viewModel: AuthViewModel,
                         }
 
                         Spacer(modifier = Modifier.weight(1f))
+
+                        SyncStatusBadge(
+                            state = syncState,
+                            onSyncClick = { syncViewModel.forzarSincronizacion() },
+                            modifier = Modifier.padding(end = 4.dp)
+                        )
 
                         IconButton(onClick = { onSettings() }) {
                             Icon(

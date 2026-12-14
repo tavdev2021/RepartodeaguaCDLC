@@ -18,6 +18,9 @@ interface AbonosDao {
     @Query("SELECT * FROM abonos WHERE isSynced = 0")
     suspend fun getUnsyncedAbonos(): List<AbonoEntity>
 
+    @Query("SELECT COUNT(*) FROM abonos WHERE isSynced = 0")
+    fun getPendingCount(): Flow<Int>
+
     @Query("UPDATE abonos SET isSynced = 1 WHERE id = :id")
     suspend fun markAbonoAsSynced(id: String)
 

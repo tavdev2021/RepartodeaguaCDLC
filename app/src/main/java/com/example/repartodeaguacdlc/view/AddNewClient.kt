@@ -130,6 +130,7 @@ fun AddNewClient(
                 onLocationReceived = processLocationReceived
             )
         } else {
+
             Toast.makeText(context, "Permiso de ubicación denegado", Toast.LENGTH_SHORT).show()
         }
     }

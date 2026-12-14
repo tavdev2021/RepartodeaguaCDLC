@@ -21,6 +21,9 @@ interface InventarioActualDao {
     @Query("SELECT * FROM inventario_actual WHERE isSynced = 0")
     suspend fun getUnsyncedInventario(): List<InventarioActualEntity>
 
+    @Query("SELECT COUNT(*) FROM inventario_actual WHERE isSynced = 0")
+    fun getPendingCount(): Flow<Int>
+
     @Query("UPDATE inventario_actual SET isSynced = 1 WHERE id = :id")
     suspend fun markAsSynced(id: String)
 }

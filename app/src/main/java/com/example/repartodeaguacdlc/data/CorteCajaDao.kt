@@ -15,6 +15,9 @@ interface CorteCajaDao {
     @Query("SELECT * FROM cortes_caja WHERE isSynced = 0")
     suspend fun getUnsyncedCortes(): List<CorteCajaEntity>
 
+    @Query("SELECT COUNT(*) FROM cortes_caja WHERE isSynced = 0")
+    fun getPendingCount(): Flow<Int>
+
     @Query("UPDATE cortes_caja SET isSynced = 1 WHERE id = :id")
     suspend fun markCorteAsSynced(id: String)
 

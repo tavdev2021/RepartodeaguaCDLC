@@ -21,6 +21,9 @@ interface GastoRutaDao {
     @Query("SELECT * FROM gastos_ruta WHERE isSynced = 0")
     suspend fun getUnsyncedGastos(): List<GastoRutaEntity>
 
+    @Query("SELECT COUNT(*) FROM gastos_ruta WHERE isSynced = 0")
+    fun getPendingCount(): Flow<Int>
+
     @Query("UPDATE gastos_ruta SET isSynced = 1 WHERE id = :id")
     suspend fun markGastoAsSynced(id: String)
 }
