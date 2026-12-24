@@ -297,7 +297,7 @@ fun AppNavHost()
             }
 
             composable("settings") {
-                SettingsApp()
+                SettingsApp(onBack = { navController.popBackStack() })
             }
 
             composable("corte_caja") {

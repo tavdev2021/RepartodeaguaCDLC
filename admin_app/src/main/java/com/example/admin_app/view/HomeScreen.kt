@@ -3,7 +3,7 @@ package com.example.admin_app.view
 import android.icu.util.Calendar
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -29,6 +29,7 @@ import coil.compose.AsyncImage
 import com.example.common.viewmodel.AuthViewModel
 import com.example.admin_app.R
 import com.example.admin_app.model.AccionRapida
+import com.example.admin_app.view.components.AdminNetworkBadge
 import com.example.common.model.AbonoFirestoreDto
 import com.example.common.model.CorteCajaFirestoreDto
 import com.example.common.model.GastoRutaFirestoreDto
@@ -47,6 +48,7 @@ fun HomeScreen(
     onInventario: () -> Unit,
     onManageProducts: () -> Unit,
     onCorteCaja: () -> Unit,
+    onClientes: () -> Unit,
     onSettings: () -> Unit,
     onLogout: () -> Unit
 ) {
@@ -58,6 +60,9 @@ fun HomeScreen(
     var totalIngresosHoy by remember { mutableDoubleStateOf(0.0) }
     var routeProgressMap by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
     var routeIngresosMap by remember { mutableStateOf<Map<String, Double>>(emptyMap()) }
+
+    var showUserMenu by remember { mutableStateOf(false) }
+    var showLogoutDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         authViewModel.navigationEvent.collect { event ->
@@ -84,7 +89,7 @@ fun HomeScreen(
                 val ultimosCortesPorRuta = mutableMapOf<String, Long>()
                 cortesSnapshot?.documents?.forEach { doc ->
                     val corte = doc.toObject(CorteCajaFirestoreDto::class.java)
-                    if (corte != null) {
+                    if (corte != null && corte.estado == "APROBADO") {
                         val rId = corte.routeId
                         val maxTime = ultimosCortesPorRuta[rId] ?: 0L
                         if (corte.fechaCorte > maxTime) {
@@ -191,7 +196,7 @@ fun HomeScreen(
     }
 
     val acciones = listOf(
-        AccionRapida(R.drawable.nuevo_cliente, "Nuevo Repartidor"),
+        AccionRapida(R.drawable.nuevo_repartidor, "Nuevo Repartidor"),
         AccionRapida(R.drawable.lista_clientes, "Clientes"),
         AccionRapida(R.drawable.corte_caja, "Corte de caja"),
         AccionRapida(R.drawable.inventario, "Inventario"),
@@ -207,37 +212,113 @@ fun HomeScreen(
         userProfile?.let { profile ->
             Box(modifier = Modifier.fillMaxSize()) {
 
-                // --- HEADER SUPERIOR ELEGANTE ---
-                Card(
+                // --- HEADER SUPERIOR ELEGANTE CON CÍRCULOS SEMITRANSPARENTES ---
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .fillMaxHeight(0.20f),
-                    shape = RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                        .fillMaxHeight(0.20f)
+                        .clip(RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp))
+                        .background(MaterialTheme.colorScheme.primary)
                 ) {
+                    // Círculo decorativo 1 (Superior derecho)
+                    Box(
+                        modifier = Modifier
+                            .size(150.dp)
+                            .align(Alignment.TopEnd)
+                            .offset(x = 40.dp, y = (-30).dp)
+                            .clip(CircleShape)
+                            .background(Color.White.copy(alpha = 0.12f))
+                    )
+                    // Círculo decorativo 2 (Inferior izquierdo)
+                    Box(
+                        modifier = Modifier
+                            .size(110.dp)
+                            .align(Alignment.BottomStart)
+                            .offset(x = (-30).dp, y = 20.dp)
+                            .clip(CircleShape)
+                            .background(Color.White.copy(alpha = 0.08f))
+                    )
+
                     Row(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(top = 24.dp, bottom = 12.dp, start = 20.dp, end = 20.dp),
+                            .padding(top = 18.dp, bottom = 18.dp, start = 20.dp, end = 20.dp),
                         horizontalArrangement = Arrangement.Start,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Surface(
-                            shape = CircleShape,
-                            shadowElevation = 6.dp,
-                            color = MaterialTheme.colorScheme.surface
-                        ) {
-                            AsyncImage(
-                                model = profile.imagenUrl.ifBlank {
-                                    "https://ui-avatars.com/api/?name=${profile.nombre}&size=512&background=1976D2&color=FFFFFF"
-                                },
-                                contentDescription = "Imagen de perfil",
+                        // Avatar Interactivo con Menú Desplegable
+                         Box {
+                            Surface(
+                                shape = CircleShape,
+                                shadowElevation = 10.dp,
+                                border = BorderStroke(2.5.dp, Color(0xFF80DEEA)), // Borde cian/turquesa de alto contraste
+                                color = MaterialTheme.colorScheme.surface,
                                 modifier = Modifier
-                                    .size(56.dp)
+                                    .size(60.dp)
                                     .clip(CircleShape)
-                                    .border(1.5.dp, MaterialTheme.colorScheme.secondary, CircleShape),
-                                contentScale = ContentScale.Crop
+                                    .clickable { showUserMenu = true }
+                            ) {
+                                AsyncImage(
+                                    model = profile.imagenUrl.ifBlank {
+                                        "https://ui-avatars.com/api/?name=${profile.nombre}&size=512&background=1976D2&color=FFFFFF"
+                                    },
+                                    contentDescription = "Imagen de perfil",
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentScale = ContentScale.Crop
+                                )
+                            }
+
+                            DropdownMenu(
+                                expanded = showUserMenu,
+                                onDismissRequest = { showUserMenu = false }
+                            ) {
+                                DropdownMenuItem(
+                                    text = { Text("Configuración") },
+                                    onClick = {
+                                        showUserMenu = false
+                                        onSettings()
+                                    },
+                                    leadingIcon = {
+                                        Icon(Icons.Default.Settings, contentDescription = null)
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("Cerrar Sesión") },
+                                    onClick = {
+                                        showUserMenu = false
+                                        showLogoutDialog = true
+                                    },
+                                    leadingIcon = {
+                                        Icon(painterResource(R.drawable.logout_icon), contentDescription = null, modifier = Modifier.size(20.dp))
+                                    }
+                                )
+                            }
+                        }
+
+                        // Diálogo de confirmación de Logout
+                        if (showLogoutDialog) {
+                            AlertDialog(
+                                onDismissRequest = { showLogoutDialog = false },
+                                shape = RoundedCornerShape(20.dp),
+                                title = { Text("¿Cerrar Sesión?", fontWeight = FontWeight.Bold) },
+                                text = { Text("¿Estás seguro de que deseas salir de tu cuenta?") },
+                                confirmButton = {
+                                    Button(
+                                        onClick = {
+                                            showLogoutDialog = false
+                                            authViewModel.logout()
+                                        },
+                                        shape = RoundedCornerShape(10.dp),
+                                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC62828))
+                                    ) {
+                                        Text("Aceptar", fontWeight = FontWeight.Bold)
+                                    }
+                                },
+                                dismissButton = {
+                                    TextButton(onClick = { showLogoutDialog = false }) {
+                                        Text("Cancelar")
+                                    }
+                                }
                             )
                         }
 
@@ -263,25 +344,7 @@ fun HomeScreen(
 
                         Spacer(modifier = Modifier.weight(1f))
 
-                        IconButton(onClick = { onSettings() }) {
-                            Icon(
-                                imageVector = Icons.Default.Settings,
-                                contentDescription = "Configuración",
-                                tint = MaterialTheme.colorScheme.onPrimary,
-                                modifier = Modifier.size(28.dp)
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.width(4.dp))
-
-                        IconButton(onClick = { authViewModel.logout() }) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.logout_icon),
-                                contentDescription = "Logout",
-                                tint = MaterialTheme.colorScheme.onPrimary,
-                                modifier = Modifier.size(32.dp)
-                            )
-                        }
+                        AdminNetworkBadge(modifier = Modifier.padding(end = 4.dp))
                     }
                 }
 
@@ -290,7 +353,7 @@ fun HomeScreen(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
-                        .fillMaxHeight(0.83f),
+                        .fillMaxHeight(0.85f),
                     shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                     elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
@@ -360,6 +423,7 @@ fun HomeScreen(
                                                         "Inventario" -> onInventario()
                                                         "Productos" -> onManageProducts()
                                                         "Corte de caja" -> onCorteCaja()
+                                                        "Clientes" -> onClientes()
                                                     }
                                                 }
                                             }
@@ -548,34 +612,29 @@ fun QuickActionCard(accion: AccionRapida, onClick: () -> Unit) {
             .clickable { onClick() },
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
         Column(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Surface(
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
-                modifier = Modifier.size(46.dp)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Image(
-                        painter = painterResource(accion.icon),
-                        contentDescription = null,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-            }
-            Spacer(Modifier.height(8.dp))
+            Image(
+                painter = painterResource(accion.icon),
+                contentDescription = null,
+                modifier = Modifier.size(48.dp)
+            )
+            Spacer(Modifier.height(6.dp))
             Text(
                 text = accion.text,
                 style = MaterialTheme.typography.labelSmall,
                 textAlign = TextAlign.Center,
                 fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1
             )
         }
     }

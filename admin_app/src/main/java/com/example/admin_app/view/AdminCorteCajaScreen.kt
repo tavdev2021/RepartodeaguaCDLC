@@ -83,8 +83,12 @@ fun AdminCorteCajaScreen(
         }
     }
 
-    val totalEfectivoFiltrado = cortesFiltrados.sumOf { it.efectivoTotal }
-    val totalTransaccionesFiltradas = cortesFiltrados.sumOf { it.totalTransacciones }
+    val cortesAprobados = remember(cortesFiltrados) {
+        cortesFiltrados.filter { it.estado == "APROBADO" }
+    }
+
+    val totalEfectivoFiltrado = cortesAprobados.sumOf { it.efectivoTotal }
+    val totalTransaccionesFiltradas = cortesAprobados.sumOf { it.totalTransacciones }
 
     val formatoMoneda = remember(totalEfectivoFiltrado) {
         NumberFormat.getCurrencyInstance(Locale.forLanguageTag("es-MX")).format(totalEfectivoFiltrado)

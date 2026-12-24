@@ -6,6 +6,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.admin_app.view.AdminClientesScreen
 import com.example.admin_app.view.AdminCorteCajaScreen
 import com.example.admin_app.view.AdminInventarioScreen
 import com.example.admin_app.view.AdminSettingsScreen
@@ -86,6 +87,9 @@ fun AppNavHost()
                     onCorteCaja = {
                         navController.navigate("corte_caja")
                     },
+                    onClientes = {
+                        navController.navigate("admin_clientes")
+                    },
                     onSettings = {
                         navController.navigate("settings")
                     },
@@ -108,6 +112,9 @@ fun AppNavHost()
             }
             composable("corte_caja") {
                 AdminCorteCajaScreen(authViewModel, onBack = { navController.popBackStack() })
+            }
+            composable("admin_clientes") {
+                AdminClientesScreen(authViewModel, onBack = { navController.popBackStack() })
             }
             composable("settings") {
                 AdminSettingsScreen(authViewModel, onBack = { navController.popBackStack() })

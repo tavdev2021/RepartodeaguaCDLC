@@ -288,12 +288,15 @@ fun CorteCajaScreen(
 
             Spacer(Modifier.height(8.dp))
 
+            val estaPendiente = corteEstado == "PENDIENTE"
             val tieneVentasOCaja = efectivoTotalCaja > 0 || ventasCount > 0 || totalGastosHoy > 0
 
             // --- BOTÓN DE CIERRE Y ENVÍO A ADMIN ---
             Button(
                 onClick = {
-                    if (tieneVentasOCaja) {
+                    if (estaPendiente) {
+                        Toast.makeText(context, "Ya tienes un corte pendiente de aprobación por el Administrador", Toast.LENGTH_SHORT).show()
+                    } else if (tieneVentasOCaja) {
                         showConfirmDialog = true
                     } else {
                         Toast.makeText(context, "No hay transacciones para realizar un corte", Toast.LENGTH_SHORT).show()
@@ -303,11 +306,21 @@ fun CorteCajaScreen(
                     .fillMaxWidth()
                     .height(56.dp),
                 shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (estaPendiente) Color(0xFFEF6C00) else MaterialTheme.colorScheme.primary
+                )
             ) {
-                Icon(Icons.Default.Print, contentDescription = null)
+                Icon(if (estaPendiente) Icons.Default.Warning else Icons.Default.Print, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
-                Text("Enviar Corte de Caja a Admin", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text(
+                    when {
+                        estaPendiente -> "Corte Pendiente de Aprobación"
+                        tieneVentasOCaja -> "Enviar Corte de Caja a Admin"
+                        else -> "Sin Ventas para Corte"
+                    },
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp
+                )
             }
         }
     }

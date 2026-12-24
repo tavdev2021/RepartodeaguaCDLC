@@ -6,14 +6,14 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudDone
-import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
@@ -35,30 +35,21 @@ fun SyncStatusBadge(
     onSyncClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val (backgroundColor, contentColor, icon, text) = when {
-        !state.isOnline -> Quadruple(
-            Color(0xFFFFEBEE),
-            Color(0xFFD32F2F),
-            Icons.Default.CloudOff,
-            "Sin red"
-        )
-        state.isSyncing -> Quadruple(
+    val (backgroundColor, contentColor, icon) = when {
+        state.isSyncing -> Triple(
             Color(0xFFE3F2FD),
             Color(0xFF1976D2),
-            Icons.Default.Sync,
-            "Sincronizando..."
+            Icons.Default.Sync
         )
-        state.pendingCount > 0 -> Quadruple(
+        state.pendingCount > 0 -> Triple(
             Color(0xFFFFF3E0),
             Color(0xFFE65100),
-            Icons.Default.Sync,
-            "${state.pendingCount} pend."
+            Icons.Default.CloudUpload
         )
-        else -> Quadruple(
+        else -> Triple(
             Color(0xFFE8F5E9),
             Color(0xFF2E7D32),
-            Icons.Default.CloudDone,
-            "Al día"
+            Icons.Default.CloudDone
         )
     }
 
@@ -72,39 +63,47 @@ fun SyncStatusBadge(
         label = "rotation"
     )
 
-    Surface(
-        modifier = modifier.clickable { onSyncClick() },
-        shape = RoundedCornerShape(16.dp),
-        color = backgroundColor,
-        shadowElevation = 2.dp
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+    val canSync = state.pendingCount > 0 && !state.isSyncing
+
+    Box(modifier = modifier) {
+        Surface(
+            modifier = if (canSync) Modifier.clickable { onSyncClick() } else Modifier,
+            shape = RoundedCornerShape(16.dp),
+            color = backgroundColor,
+            shadowElevation = if (canSync) 2.dp else 0.dp
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = "Estado de sincronización",
-                tint = contentColor,
+            Box(
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = "Estado de sincronización",
+                    tint = contentColor,
+                    modifier = Modifier
+                        .size(24.dp)
+                        .then(if (state.isSyncing) Modifier.rotate(rotation) else Modifier)
+                )
+            }
+        }
+
+        if (state.pendingCount > 0) {
+            Surface(
+                shape = CircleShape,
+                color = Color(0xFFE65100),
                 modifier = Modifier
                     .size(18.dp)
-                    .then(if (state.isSyncing) Modifier.rotate(rotation) else Modifier)
-            )
-
-            Text(
-                text = text,
-                color = contentColor,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold
-            )
+                    .align(Alignment.TopEnd)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(
+                        text = "${state.pendingCount}",
+                        color = Color.White,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
         }
     }
 }
-
-private data class Quadruple<A, B, C, D>(
-    val first: A,
-    val second: B,
-    val third: C,
-    val fourth: D
-)

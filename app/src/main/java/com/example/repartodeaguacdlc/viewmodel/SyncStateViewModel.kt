@@ -29,11 +29,18 @@ class SyncStateViewModel(
     private val workManager = WorkManager.getInstance(application)
 
     private val isSyncingFlow = combine(
-        workManager.getWorkInfosForUniqueWorkFlow("sync_ventas"),
-        workManager.getWorkInfosForUniqueWorkFlow("sync_clientes"),
-        workManager.getWorkInfosForUniqueWorkFlow("sync_abonos")
-    ) { w1, w2, w3 ->
-        (w1 + w2 + w3).any { it.state == WorkInfo.State.RUNNING }
+        combine(
+            workManager.getWorkInfosForUniqueWorkFlow("SyncVentasWorker"),
+            workManager.getWorkInfosForUniqueWorkFlow("SyncClientesWorker"),
+            workManager.getWorkInfosForUniqueWorkFlow("SyncAbonosWorker")
+        ) { a, b, c -> a + b + c },
+        combine(
+            workManager.getWorkInfosForUniqueWorkFlow("SyncCortesCajaWorker"),
+            workManager.getWorkInfosForUniqueWorkFlow("SyncGastosRutaWorker"),
+            workManager.getWorkInfosForUniqueWorkFlow("SyncInventarioActualWorker")
+        ) { d, e, f -> d + e + f }
+    ) { list1, list2 ->
+        (list1 + list2).any { it.state == WorkInfo.State.RUNNING }
     }
 
     val syncState: StateFlow<SyncUiState> = combine(

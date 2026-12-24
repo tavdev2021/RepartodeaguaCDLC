@@ -84,13 +84,17 @@ class VentasViewModel(
                         .filter { it.fechaCorte >= inicioDia }
                         .sortedByDescending { it.fechaCorte }
 
-                    _corteEstado.value = hoyCortes.firstOrNull()?.estado ?: "NINGUNO"
+                    val ultimoCorte = hoyCortes.firstOrNull()
+                    _corteEstado.value = ultimoCorte?.estado ?: "NINGUNO"
 
-                    val maxCorte = hoyCortes.maxOfOrNull { it.fechaCorte } ?: 0L
-                    if (maxCorte > 0) {
-                        _ultimoCorteCloud.value = maxCorte
-                        corteCajaRepository.setUltimoCorteTimestamp(routeId, maxCorte)
-                        refrescarCorte()
+                    // Solo avanzamos el timestamp si el último corte fue APROBADO
+                    if (ultimoCorte?.estado == "APROBADO") {
+                        val maxCorte = ultimoCorte.fechaCorte
+                        if (maxCorte > 0) {
+                            _ultimoCorteCloud.value = maxCorte
+                            corteCajaRepository.setUltimoCorteTimestamp(routeId, maxCorte)
+                            refrescarCorte()
+                        }
                     }
                 }
             }

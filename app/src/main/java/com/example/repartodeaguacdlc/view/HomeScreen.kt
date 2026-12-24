@@ -30,9 +30,18 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,6 +58,7 @@ import com.example.repartodeaguacdlc.repository.GastoRutaRepository
 import com.example.repartodeaguacdlc.repository.InventarioActualRepository
 import com.example.repartodeaguacdlc.repository.SyncStatusRepository
 import com.example.repartodeaguacdlc.repository.VentasRepositoryRoom
+import com.example.repartodeaguacdlc.view.components.NetworkStatusBadge
 import com.example.repartodeaguacdlc.view.components.SyncStatusBadge
 import com.example.repartodeaguacdlc.viewmodel.SyncStateViewModel
 import com.example.repartodeaguacdlc.viewmodel.SyncStateViewModelFactory
@@ -157,45 +167,104 @@ fun HomeScreen(viewModel: AuthViewModel,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
 
-                        //Foto de perfil
                         val imageUrl = firebaseUser.photoUrl
-                        // Surface para darle elevación/sombra real a la foto
-                        Surface(
-                            shape = CircleShape,
-                            shadowElevation = 6.dp, // 👈 Eleva la foto del fondo
-                            color = MaterialTheme.colorScheme.surface
-                        ) {
-                            if (imageUrl != null) {
-                                AsyncImage(
-                                    model = ImageRequest.Builder(LocalContext.current)
-                                        .data(imageUrl)
-                                        .crossfade(true)
-                                        .diskCachePolicy(CachePolicy.ENABLED)
-                                        .placeholder(R.drawable.ic_downloading)
-                                        .error(R.drawable.ic_error)
-                                        .build(),
-                                    contentDescription = "Imagen de perfil",
-                                    modifier = Modifier
-                                        .size(60.dp)
-                                        .clip(CircleShape)
-                                        .border(
-                                            1.5.dp,
-                                            MaterialTheme.colorScheme.secondary,
-                                            CircleShape
-                                        ),
-                                    contentScale = ContentScale.Crop,
 
+                        //Foto de perfil interactiva con menú y diálogo de logout
+                        var showUserMenu by remember { mutableStateOf(false) }
+                        var showLogoutDialog by remember { mutableStateOf(false) }
+
+                        Box {
+                            Surface(
+                                shape = CircleShape,
+                                shadowElevation = 6.dp,
+                                color = MaterialTheme.colorScheme.surface,
+                                modifier = Modifier
+                                    .size(60.dp)
+                                    .clip(CircleShape)
+                                    .clickable { showUserMenu = true }
+                            ) {
+                                if (imageUrl != null) {
+                                    AsyncImage(
+                                        model = ImageRequest.Builder(LocalContext.current)
+                                            .data(imageUrl)
+                                            .crossfade(true)
+                                            .diskCachePolicy(CachePolicy.ENABLED)
+                                            .placeholder(R.drawable.ic_downloading)
+                                            .error(R.drawable.ic_error)
+                                            .build(),
+                                        contentDescription = "Imagen de perfil",
+                                        modifier = Modifier.fillMaxSize(),
+                                        contentScale = ContentScale.Crop
                                     )
-                            } else {
-                                Icon(
-                                    imageVector = Icons.Default.AccountCircle,
-                                    contentDescription = "Imagen de perfil",
-                                    modifier = Modifier
-                                        .size(50.dp),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-
+                                } else {
+                                    Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                                        Icon(
+                                            imageVector = Icons.Default.AccountCircle,
+                                            contentDescription = "Imagen de perfil",
+                                            modifier = Modifier.size(50.dp),
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
                             }
+
+                            DropdownMenu(
+                                expanded = showUserMenu,
+                                onDismissRequest = { showUserMenu = false }
+                            ) {
+                                DropdownMenuItem(
+                                    text = { Text("Configuración") },
+                                    onClick = {
+                                        showUserMenu = false
+                                        onSettings()
+                                    },
+                                    leadingIcon = {
+                                        Icon(Icons.Default.Settings, contentDescription = null)
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("Cerrar Sesión") },
+                                    onClick = {
+                                        showUserMenu = false
+                                        showLogoutDialog = true
+                                    },
+                                    leadingIcon = {
+                                        Icon(painterResource(R.drawable.logout_icon), contentDescription = null, modifier = Modifier.size(20.dp))
+                                    }
+                                )
+                            }
+                        }
+
+                        if (showLogoutDialog) {
+                            AlertDialog(
+                                onDismissRequest = { showLogoutDialog = false },
+                                shape = RoundedCornerShape(20.dp),
+                                title = { Text("¿Cerrar Sesión?", fontWeight = FontWeight.Bold) },
+                                text = { Text("¿Estás seguro de que deseas salir de tu cuenta?") },
+                                confirmButton = {
+                                    Button(
+                                        onClick = {
+                                            showLogoutDialog = false
+                                            viewModel.logout(
+                                                onClearLocalStorage = {
+                                                    withContext(Dispatchers.IO) {
+                                                        AppDatabase.getDatabase(context).clearAllTables()
+                                                    }
+                                                }
+                                            )
+                                        },
+                                        shape = RoundedCornerShape(10.dp),
+                                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC62828))
+                                    ) {
+                                        Text("Aceptar", fontWeight = FontWeight.Bold)
+                                    }
+                                },
+                                dismissButton = {
+                                    TextButton(onClick = { showLogoutDialog = false }) {
+                                        Text("Cancelar")
+                                    }
+                                }
+                            )
                         }
 
                         Column(
@@ -240,38 +309,19 @@ fun HomeScreen(viewModel: AuthViewModel,
 
                         Spacer(modifier = Modifier.weight(1f))
 
+                        NetworkStatusBadge(modifier = Modifier.padding(end = 8.dp))
+
                         SyncStatusBadge(
                             state = syncState,
-                            onSyncClick = { syncViewModel.forzarSincronizacion() },
-                            modifier = Modifier.padding(end = 4.dp)
-                        )
-
-                        IconButton(onClick = { onSettings() }) {
-                            Icon(
-                                imageVector = Icons.Default.Settings,
-                                contentDescription = "Configuración",
-                                tint = MaterialTheme.colorScheme.onPrimary,
-                                modifier = Modifier.size(28.dp)
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.width(4.dp))
-
-                        Icon(
-                            painter = painterResource(id = R.drawable.logout_icon),
-                            contentDescription = "Logout Icon",
-                            modifier = Modifier
-                                .size(48.dp)
-                                .padding(end = 16.dp)
-                                .clickable(onClick = {
-                                    viewModel.logout(
-                                        onClearLocalStorage = {
-                                            withContext(Dispatchers.IO) {
-                                                AppDatabase.getDatabase(context).clearAllTables()
-                                            }
-                                        }
-                                    )
-                                }),
+                            onSyncClick = {
+                                if (syncState.pendingCount > 0) {
+                                    syncViewModel.forzarSincronizacion()
+                                    Toast.makeText(context, "Forzando sincronización de pendientes...", Toast.LENGTH_SHORT).show()
+                                } else {
+                                    Toast.makeText(context, "Todo está al día con la nube", Toast.LENGTH_SHORT).show()
+                                }
+                            },
+                            modifier = Modifier.padding(end = 8.dp)
                         )
                     }
                 }

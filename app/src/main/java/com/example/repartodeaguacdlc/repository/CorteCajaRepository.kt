@@ -51,7 +51,7 @@ class CorteCajaRepository(
 
     suspend fun guardarCorte(corte: CorteCajaEntity) {
         corteCajaDao.insertCorte(corte)
-        setUltimoCorteTimestamp(corte.routeId, corte.fechaCorte)
+        // El timestamp de la ruta solo avanza cuando el Admin APRUEBA el corte
         scheduleSync()
     }
 }
