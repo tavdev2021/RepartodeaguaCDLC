@@ -4,6 +4,7 @@ import android.icu.util.Calendar
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -246,50 +247,93 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.Start,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        // Avatar Interactivo con Menú Desplegable
-                         Box {
+                        // Avatar Interactivo con Menú Desplegable (Doble Anillo y Elevación)
+                        Box {
                             Surface(
                                 shape = CircleShape,
-                                shadowElevation = 10.dp,
-                                border = BorderStroke(2.5.dp, Color(0xFF80DEEA)), // Borde cian/turquesa de alto contraste
+                                shadowElevation = 12.dp,
+                                border = BorderStroke(2.dp, Color.White),
                                 color = MaterialTheme.colorScheme.surface,
                                 modifier = Modifier
-                                    .size(60.dp)
+                                    .size(62.dp)
                                     .clip(CircleShape)
                                     .clickable { showUserMenu = true }
                             ) {
-                                AsyncImage(
-                                    model = profile.imagenUrl.ifBlank {
-                                        "https://ui-avatars.com/api/?name=${profile.nombre}&size=512&background=1976D2&color=FFFFFF"
-                                    },
-                                    contentDescription = "Imagen de perfil",
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentScale = ContentScale.Crop
-                                )
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .border(2.dp, Color(0xFF00E5FF), CircleShape)
+                                ) {
+                                    AsyncImage(
+                                        model = profile.imagenUrl.ifBlank {
+                                            "https://ui-avatars.com/api/?name=${profile.nombre}&size=512&background=0A2540&color=FFFFFF&bold=true&length=2"
+                                        },
+                                        contentDescription = "Imagen de perfil",
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .clip(CircleShape),
+                                        contentScale = ContentScale.Crop
+                                    )
+                                }
                             }
 
                             DropdownMenu(
                                 expanded = showUserMenu,
-                                onDismissRequest = { showUserMenu = false }
+                                onDismissRequest = { showUserMenu = false },
+                                shape = RoundedCornerShape(18.dp),
+                                shadowElevation = 8.dp,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                             ) {
+                                Column(
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                                ) {
+                                    Text(
+                                        text = profile.nombre,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = profile.role.ifBlank { "Administrador" },
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        fontWeight = FontWeight.Medium
+                                    )
+                                }
+
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+
                                 DropdownMenuItem(
-                                    text = { Text("Configuración") },
+                                    text = { Text("Configuración", fontWeight = FontWeight.SemiBold) },
                                     onClick = {
                                         showUserMenu = false
                                         onSettings()
                                     },
                                     leadingIcon = {
-                                        Icon(Icons.Default.Settings, contentDescription = null)
+                                        Icon(
+                                            Icons.Default.Settings,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(20.dp)
+                                        )
                                     }
                                 )
+
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
+
                                 DropdownMenuItem(
-                                    text = { Text("Cerrar Sesión") },
+                                    text = { Text("Cerrar Sesión", fontWeight = FontWeight.SemiBold, color = Color(0xFFC62828)) },
                                     onClick = {
                                         showUserMenu = false
                                         showLogoutDialog = true
                                     },
                                     leadingIcon = {
-                                        Icon(painterResource(R.drawable.logout_icon), contentDescription = null, modifier = Modifier.size(20.dp))
+                                        Icon(
+                                            painter = painterResource(R.drawable.logout_icon),
+                                            contentDescription = null,
+                                            tint = Color(0xFFC62828),
+                                            modifier = Modifier.size(20.dp)
+                                        )
                                     }
                                 )
                             }

@@ -70,26 +70,32 @@ fun AdminClientesScreen(
             }
     }
 
-    val countTodos = remember(todosClientes) { todosClientes.size }
-    val countActivos = remember(todosClientes) { todosClientes.count { it.activo } }
-    val countInactivos = remember(todosClientes) { todosClientes.count { !it.activo } }
+    // Lista base acotada por la ruta seleccionada
+    val clientesRutaBase = remember(todosClientes, selectedRutaId) {
+        todosClientes.filter { selectedRutaId == "TODAS" || it.routeId == selectedRutaId }
+    }
+
+    // Contadores para los chips de filtro acotados por la ruta seleccionada
+    val countTodos = remember(clientesRutaBase) { clientesRutaBase.size }
+    val countActivos = remember(clientesRutaBase) { clientesRutaBase.count { it.activo } }
+    val countInactivos = remember(clientesRutaBase) { clientesRutaBase.count { !it.activo } }
+    val countConDeuda = remember(clientesRutaBase) { clientesRutaBase.count { it.saldoPendiente > 0 } }
+    val countAlCorriente = remember(clientesRutaBase) { clientesRutaBase.count { it.saldoPendiente <= 0 && it.saldoAFavor <= 0 } }
+    val countSaldoFavor = remember(clientesRutaBase) { clientesRutaBase.count { it.saldoAFavor > 0 } }
 
     val clientesFiltrados = remember(
-        todosClientes,
+        clientesRutaBase,
         searchQuery,
-        selectedRutaId,
         filtrarConDeuda,
         filtrarAlCorriente,
         filtrarSaldoAFavor,
         filtroActivos,
         ordenamiento
     ) {
-        val base = todosClientes.filter { cliente ->
+        val base = clientesRutaBase.filter { cliente ->
             val matchQuery = searchQuery.isBlank() ||
                     cliente.nombre.contains(searchQuery, ignoreCase = true) ||
                     cliente.telefono.contains(searchQuery, ignoreCase = true)
-
-            val matchRuta = selectedRutaId == "TODAS" || cliente.routeId == selectedRutaId
 
             val matchActivo = when (filtroActivos) {
                 "ACTIVOS" -> cliente.activo
@@ -111,7 +117,7 @@ fun AdminClientesScreen(
                 match
             }
 
-            matchQuery && matchRuta && matchActivo && matchFinanciero
+            matchQuery && matchActivo && matchFinanciero
         }
 
         when (ordenamiento) {
@@ -349,7 +355,7 @@ fun AdminClientesScreen(
                     FilterChip(
                         selected = filtrarConDeuda,
                         onClick = { filtrarConDeuda = !filtrarConDeuda },
-                        label = { Text("Con Deuda") },
+                        label = { Text("Con Deuda ($countConDeuda)") },
                         leadingIcon = { Icon(Icons.Default.Warning, contentDescription = null, modifier = Modifier.size(14.dp), tint = if (filtrarConDeuda) Color.White else Color(0xFFC62828)) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = Color(0xFF1976D2),
@@ -361,8 +367,20 @@ fun AdminClientesScreen(
                     FilterChip(
                         selected = filtrarAlCorriente,
                         onClick = { filtrarAlCorriente = !filtrarAlCorriente },
-                        label = { Text("Al Corriente") },
+                        label = { Text("Al Corriente ($countAlCorriente)") },
                         leadingIcon = { Icon(Icons.Default.CheckCircle, contentDescription = null, modifier = Modifier.size(14.dp), tint = if (filtrarAlCorriente) Color.White else Color(0xFF2E7D32)) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = Color(0xFF1976D2),
+                            selectedLabelColor = Color.White
+                        )
+                    )
+                }
+                item {
+                    FilterChip(
+                        selected = filtrarSaldoAFavor,
+                        onClick = { filtrarSaldoAFavor = !filtrarSaldoAFavor },
+                        label = { Text("A Favor ($countSaldoFavor)") },
+                        leadingIcon = { Icon(Icons.Default.CheckCircle, contentDescription = null, modifier = Modifier.size(14.dp), tint = if (filtrarSaldoAFavor) Color.White else Color(0xFF1565C0)) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = Color(0xFF1976D2),
                             selectedLabelColor = Color.White

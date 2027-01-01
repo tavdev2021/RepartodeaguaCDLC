@@ -2,45 +2,25 @@ package com.example.repartodeaguacdlc.view
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.LocalAtm
 import androidx.compose.material.icons.twotone.Email
 import androidx.compose.material.icons.twotone.Lock
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -54,8 +34,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.common.view.LoadingOverlay
-import com.example.repartodeaguacdlc.R
 import com.example.common.viewmodel.AuthViewModel
+import com.example.repartodeaguacdlc.R
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -69,11 +49,9 @@ fun LoginScreen(
     val focusManager = LocalFocusManager.current
     var passwordVisible by remember { mutableStateOf(false) }
 
-    // Observar los valores de los campos desde el ViewModel
     val email by viewModel.emailLogin.collectAsStateWithLifecycle()
     val password by viewModel.passwordLogin.collectAsStateWithLifecycle()
 
-    // Observar los errores de los campos desde el ViewModel
     val emailError by viewModel.emailErrorLogin.collectAsStateWithLifecycle()
     val passwordError by viewModel.passwordErrorLogin.collectAsStateWithLifecycle()
     
@@ -96,7 +74,7 @@ fun LoginScreen(
             scope.launch {
                 snackbarHostState.showSnackbar(
                     message = errorMessage,
-                    duration = androidx.compose.material3.SnackbarDuration.Short
+                    duration = SnackbarDuration.Short
                 )
                 viewModel.clearError()
             }
@@ -105,153 +83,218 @@ fun LoginScreen(
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = Modifier.fillMaxSize()
-            .background(MaterialTheme.colorScheme.primary)
     ) { padding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+        ) {
+            // --- ENCABEZADO CON GRADIENTE Y CÍRCULOS ---
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .fillMaxHeight(0.35f)
+                    .clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
+                    .background(
+                        brush = Brush.verticalGradient(
+                            colors = listOf(
+                                MaterialTheme.colorScheme.primary,
+                                MaterialTheme.colorScheme.primaryContainer
+                            )
+                        )
+                    )
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(160.dp)
+                        .align(Alignment.TopEnd)
+                        .offset(x = 40.dp, y = (-30).dp)
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = 0.12f))
+                )
 
-            Column(
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(bottom = 24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Surface(
+                        shape = CircleShape,
+                        color = Color.White,
+                        shadowElevation = 8.dp,
+                        modifier = Modifier.size(64.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                painter = painterResource(id = R.drawable.water_drop),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(36.dp)
+                            )
+                        }
+                    }
+
+                    Spacer(Modifier.height(12.dp))
+
+                    Text(
+                        text = "REPARTO Y COBRANZA",
+                        color = Color.White,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.5.sp
+                    )
+
+                    Text(
+                        text = "CDLC",
+                        color = Color.White.copy(alpha = 0.8f),
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium,
+                        letterSpacing = 6.sp
+                    )
+                }
+            }
+
+            // --- FORMULARIO EN TARJETA ELEVADA FLOTANTE ---
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(paddingValues = padding)
-                    .padding(horizontal = 24.dp, vertical = 32.dp)
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.Top,
-                horizontalAlignment = Alignment.CenterHorizontally
+                    .padding(top = 220.dp, start = 20.dp, end = 20.dp, bottom = 16.dp),
+                contentAlignment = Alignment.TopCenter
             ) {
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .wrapContentHeight(),
+                    shape = RoundedCornerShape(24.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(24.dp)
+                            .verticalScroll(rememberScrollState()),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = stringResource(R.string.inicia_sesion),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
 
-                /*Image(
-                painter = painterResource(id = R.drawable.logo_campana),
-                contentDescription = "App Logo",
-                modifier = Modifier.size(200.dp).padding(bottom = 24.dp),
-                contentScale = ContentScale.Fit
-            )*/
+                        Text(
+                            text = "Ingresa tus credenciales para acceder",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color.Gray
+                        )
 
-                Text(
-                    stringResource(R.string.bienvenido_login), style = MaterialTheme.typography.headlineMedium.copy(
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 28.sp
-                    )
-                )
+                        Spacer(Modifier.height(24.dp))
 
-                Text(
-                    stringResource(R.string.inicia_sesion),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(bottom = 32.dp)
-                )
+                        OutlinedTextField(
+                            value = email,
+                            onValueChange = { viewModel.onEmailChangeLogin(it) },
+                            label = { Text(stringResource(R.string.correo_electronico)) },
+                            singleLine = true,
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.fillMaxWidth(),
+                            leadingIcon = {
+                                Icon(Icons.TwoTone.Email, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            },
+                            keyboardOptions = KeyboardOptions.Default.copy(
+                                keyboardType = KeyboardType.Email,
+                                imeAction = ImeAction.Next
+                            ),
+                            keyboardActions = KeyboardActions(onNext = {
+                                focusManager.moveFocus(FocusDirection.Down)
+                            }),
+                            isError = emailError != null,
+                            supportingText = {
+                                emailError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                            }
+                        )
 
-                OutlinedTextField(
-                    value = email,
-                    onValueChange = { viewModel.onEmailChangeLogin(it) },
-                    label = { Text(stringResource(R.string.correo_electronico)) },
-                    singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth(),
-                    leadingIcon = {
-                        Icon(Icons.TwoTone.Email, contentDescription = "Email Icon")
-                    },
-                    keyboardOptions = KeyboardOptions.Default.copy(
-                        keyboardType = KeyboardType.Email,
-                        showKeyboardOnFocus = true, imeAction = ImeAction.Next
-                    ),
-                    keyboardActions = KeyboardActions(onNext = {
-                        focusManager.moveFocus(FocusDirection.Down)
-                    }),
-                    isError = emailError != null,
-                    supportingText = {
-                        emailError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                    },
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
-                    )
-                )
+                        Spacer(Modifier.height(8.dp))
 
-                Spacer(modifier = Modifier.height(if (emailError != null) 8.dp else 16.dp)) // Menos espacio si hay error
+                        OutlinedTextField(
+                            value = password,
+                            onValueChange = { viewModel.onPasswordChangeLogin(it) },
+                            label = { Text(stringResource(R.string.contrasena)) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(14.dp),
+                            leadingIcon = {
+                                Icon(Icons.TwoTone.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            },
+                            keyboardOptions = KeyboardOptions.Default.copy(
+                                keyboardType = KeyboardType.Password,
+                                imeAction = ImeAction.Done
+                            ),
+                            keyboardActions = KeyboardActions(onDone = {
+                                focusManager.clearFocus()
+                                viewModel.login("Repartidor")
+                            }),
+                            visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                            trailingIcon = {
+                                val image = if (passwordVisible)
+                                    painterResource(R.drawable.visibility_on)
+                                else painterResource(R.drawable.visibility_off)
 
-                OutlinedTextField(
-                    value = password,
-                    onValueChange = { viewModel.onPasswordChangeLogin(it) },
-                    label = { Text(stringResource(R.string.contrasena)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    leadingIcon = {
-                        Icon(Icons.TwoTone.Lock, contentDescription = "Password Icon")
-                    },
-                    keyboardOptions = KeyboardOptions.Default.copy(
-                        keyboardType = KeyboardType.Password,
-                        showKeyboardOnFocus = true, imeAction = ImeAction.Done
-                    ),
-                    keyboardActions = KeyboardActions(onDone = {
-                        focusManager.clearFocus()
-                        viewModel.login("Repartidor")
-                    }),
-                    visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                    trailingIcon = {
-                        val image = if (passwordVisible)
-                            painterResource(R.drawable.visibility_on)
-                        else (painterResource(R.drawable.visibility_off))
-                        val description = if (passwordVisible) "Hide password" else "Show password"
+                                IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                                    Icon(painter = image, contentDescription = null)
+                                }
+                            },
+                            isError = passwordError != null,
+                            supportingText = {
+                                passwordError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                            }
+                        )
 
-                        IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                            Icon(painter = image, description)
+                        Spacer(Modifier.height(20.dp))
+
+                        Button(
+                            onClick = {
+                                focusManager.clearFocus()
+                                viewModel.login("Repartidor")
+                            },
+                            enabled = !isLoading && email.isNotBlank() && password.isNotBlank() && emailError == null && passwordError == null,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(52.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
+                            )
+                        ) {
+                            Text(stringResource(R.string.button_login), fontWeight = FontWeight.Bold, fontSize = 16.sp)
                         }
-                    },
-                    isError = passwordError != null,
-                    supportingText = {
-                        passwordError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                    },
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
-                    )
-                )
 
-                Spacer(modifier = Modifier.height(if (passwordError != null) 16.dp else 24.dp))
+                        Spacer(Modifier.height(16.dp))
 
-                Button(
-                    onClick = {
-                        focusManager.clearFocus()
-                        viewModel.login("Repartidor")
-                    },
-                    enabled = !isLoading && email.isNotBlank() && password.isNotBlank() && emailError == null && passwordError == null,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(50.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary)
-                ) {
-
-                    Text(stringResource(R.string.button_login), fontSize = 16.sp)
-                }
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                OutlinedButton(
-                    onClick = { onNavigateToRegister() },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(50.dp)
-                        .shadow(4.dp, shape = RoundedCornerShape(12.dp)),
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = MaterialTheme.colorScheme.background,
-                        contentColor = MaterialTheme.colorScheme.primary
-                    )
-                ) {
-                    Text(stringResource(R.string.no_tienes_cuenta))
+                        OutlinedButton(
+                            onClick = { onNavigateToRegister() },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(50.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
+                        ) {
+                            Text(stringResource(R.string.no_tienes_cuenta), fontWeight = FontWeight.Bold)
+                        }
+                    }
                 }
             }
         }
+    }
 
-    // Overlay con blur elegante
     LoadingOverlay(
         visible = isLoading,
         message = stringResource(R.string.loading_iniciar_sesion)
     )
-
 }

@@ -35,6 +35,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.Composable
@@ -176,60 +177,102 @@ fun HomeScreen(viewModel: AuthViewModel,
                         Box {
                             Surface(
                                 shape = CircleShape,
-                                shadowElevation = 6.dp,
+                                shadowElevation = 12.dp,
+                                border = BorderStroke(2.dp, Color.White),
                                 color = MaterialTheme.colorScheme.surface,
                                 modifier = Modifier
-                                    .size(60.dp)
+                                    .size(62.dp)
                                     .clip(CircleShape)
                                     .clickable { showUserMenu = true }
                             ) {
-                                if (imageUrl != null) {
-                                    AsyncImage(
-                                        model = ImageRequest.Builder(LocalContext.current)
-                                            .data(imageUrl)
-                                            .crossfade(true)
-                                            .diskCachePolicy(CachePolicy.ENABLED)
-                                            .placeholder(R.drawable.ic_downloading)
-                                            .error(R.drawable.ic_error)
-                                            .build(),
-                                        contentDescription = "Imagen de perfil",
-                                        modifier = Modifier.fillMaxSize(),
-                                        contentScale = ContentScale.Crop
-                                    )
-                                } else {
-                                    Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                                        Icon(
-                                            imageVector = Icons.Default.AccountCircle,
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .border(2.dp, Color(0xFF00E5FF), CircleShape)
+                                ) {
+                                    if (imageUrl != null) {
+                                        AsyncImage(
+                                            model = ImageRequest.Builder(LocalContext.current)
+                                                .data(imageUrl)
+                                                .crossfade(true)
+                                                .diskCachePolicy(CachePolicy.ENABLED)
+                                                .placeholder(R.drawable.ic_downloading)
+                                                .error(R.drawable.ic_error)
+                                                .build(),
                                             contentDescription = "Imagen de perfil",
-                                            modifier = Modifier.size(50.dp),
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                            modifier = Modifier.fillMaxSize().clip(CircleShape),
+                                            contentScale = ContentScale.Crop
                                         )
+                                    } else {
+                                        Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                                            Icon(
+                                                imageVector = Icons.Default.AccountCircle,
+                                                contentDescription = "Imagen de perfil",
+                                                modifier = Modifier.size(50.dp),
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
                                     }
                                 }
                             }
 
                             DropdownMenu(
                                 expanded = showUserMenu,
-                                onDismissRequest = { showUserMenu = false }
+                                onDismissRequest = { showUserMenu = false },
+                                shape = RoundedCornerShape(18.dp),
+                                shadowElevation = 8.dp,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                             ) {
+                                Column(
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                                ) {
+                                    Text(
+                                        text = firebaseUser.displayName ?: "Repartidor",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = firebaseUser.email ?: "",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        fontWeight = FontWeight.Medium
+                                    )
+                                }
+
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+
                                 DropdownMenuItem(
-                                    text = { Text("Configuración") },
+                                    text = { Text("Configuración", fontWeight = FontWeight.SemiBold) },
                                     onClick = {
                                         showUserMenu = false
                                         onSettings()
                                     },
                                     leadingIcon = {
-                                        Icon(Icons.Default.Settings, contentDescription = null)
+                                        Icon(
+                                            Icons.Default.Settings,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(20.dp)
+                                        )
                                     }
                                 )
+
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
+
                                 DropdownMenuItem(
-                                    text = { Text("Cerrar Sesión") },
+                                    text = { Text("Cerrar Sesión", fontWeight = FontWeight.SemiBold, color = Color(0xFFC62828)) },
                                     onClick = {
                                         showUserMenu = false
                                         showLogoutDialog = true
                                     },
                                     leadingIcon = {
-                                        Icon(painterResource(R.drawable.logout_icon), contentDescription = null, modifier = Modifier.size(20.dp))
+                                        Icon(
+                                            painter = painterResource(R.drawable.logout_icon),
+                                            contentDescription = null,
+                                            tint = Color(0xFFC62828),
+                                            modifier = Modifier.size(20.dp)
+                                        )
                                     }
                                 )
                             }
